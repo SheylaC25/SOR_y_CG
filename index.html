@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Distribución de Horas de Personal Médico — Métodos Numéricos</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    :root {
+      --azul:#00b4d8;
+      --azul-oscuro:#03045e;
+      --violeta:#7209b7;
+      --rosado:#ff8fab;
+      --celeste:#caf0f8;
+      --fondo:#fdf6ff;
+      --borde:#d0d7e3;
+    }
+
+    body {
+      margin:0;
+      font-family:'Poppins', sans-serif;
+      font-size:16px;
+      background:linear-gradient(135deg, var(--celeste), var(--fondo));
+      color:#222;
+    }
+
+    header {
+      background:linear-gradient(90deg, var(--violeta), var(--azul));
+      color:white;
+      text-align:center;
+      padding:1.5rem 2rem;
+      box-shadow:0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    header h1 {
+      margin:0;
+      font-size:1.8rem;
+      letter-spacing:0.5px;
+    }
+
+    nav {
+      background:linear-gradient(90deg, var(--rosado), var(--azul));
+      text-align:center;
+      padding:0.8rem 0;
+      box-shadow:0 2px 6px rgba(0,0,0,0.1);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+
+    nav ul {list-style:none; margin:0; padding:0;}
+    nav li {display:inline-block; margin:0 1.5rem;}
+    nav a {
+      text-decoration:none;
+      color:white;
+      font-weight:600;
+      transition:color 0.2s, transform 0.2s;
+    }
+    nav a:hover {color:#ffe5ec; transform:scale(1.1);}
+
+    main {
+      max-width:1000px;
+      margin:2rem auto;
+      padding:0 2rem;
+    }
+
+    section {
+      background:linear-gradient(180deg,#ffffff,#f7f0ff);
+      border-radius:18px;
+      padding:2rem;
+      margin-bottom:2rem;
+      box-shadow:0 6px 16px rgba(0,0,0,0.1);
+      border:2px solid var(--rosado);
+    }
+
+    h2 {color:var(--violeta); margin-top:0;}
+    h3 {color:var(--azul-oscuro);}
+
+    pre {
+      background:linear-gradient(90deg,#edf6f9,#e0f7fa);
+      padding:1rem;
+      border-radius:10px;
+      overflow-x:auto;
+      border-left:6px solid var(--azul);
+    }
+
+    .resultado {
+      background:linear-gradient(90deg,#d0f4de,#bee1e6);
+      border-left:6px solid var(--violeta);
+      padding:1rem;
+      border-radius:10px;
+      margin-top:1rem;
+      font-family:'Consolas', monospace;
+    }
+
+    .desarrollo {
+      background:linear-gradient(135deg,#fef9ef,#e0c3fc);
+      border:1px solid var(--borde);
+      border-radius:10px;
+      padding:1rem;
+      margin-top:1rem;
+    }
+
+    .conclusion {
+      background:linear-gradient(135deg,#caffbf,#ffffff);
+      border-left:6px solid var(--azul-oscuro);
+      border-radius:10px;
+      padding:1.5rem;
+      box-shadow:0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    footer {
+      text-align:center;
+      padding:1rem;
+      color:#333;
+      font-size:0.95rem;
+      background:linear-gradient(90deg,var(--azul),var(--violeta));
+      color:white;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Distribución de Horas de Personal Médico — Métodos Numéricos</h1>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="#enunciado">Enunciado</a></li>
+      <li><a href="#cg">Método CG</a></li>
+      <li><a href="#sor">Método SOR</a></li>
+      <li><a href="#conclusion">Conclusión</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="enunciado">
+      <h2>Enunciado del problema</h2>
+      <p>
+        <strong>Distribución de Horas de Personal Médico en un Hospital</strong><br><br>
+        Un hospital desea distribuir de manera equilibrada las horas de trabajo del personal médico <code>x</code> entre las siguientes cinco áreas principales, dada la necesidad de mantener un balance entre la demanda base de cada área y las interacciones de apoyo entre ellas:
+      </p>
+      <ul>
+        <li>Urgencias</li>
+        <li>Pediatría</li>
+        <li>Cirugía</li>
+        <li>Terapia Intensiva</li>
+        <li>Laboratorio</li>
+      </ul>
+      <p>
+        El problema se modela mediante el sistema de ecuaciones lineales <code>A·x = b</code>:
+      </p>
+      <ul>
+        <li>El vector solución <code>x = [x₁, x₂, x₃, x₄, x₅]ᵀ</code> representa las horas totales de personal que deben asignarse a cada una de las cinco áreas.</li>
+        <li>El vector <code>b = [300, 400, 500, 400, 200]ᵀ</code> representa la demanda base de horas que cada área requiere.</li>
+        <li>La matriz <code>A</code> es simétrica y definida positiva (SPD) y modela las interdependencias entre las áreas.</li>
+      </ul>
+      <p>
+        Los coeficientes diagonales <code>aᵢᵢ = 4</code> indican la carga intrínseca de cada área, mientras que los valores fuera de la diagonal (<code>-1</code>) representan la cooperación entre unidades vecinas.
+      </p>
+      <div class="resultado">
+        <strong>Resultado esperado:</strong><br>
+        x ≈ (121.190893170, 184.763572680, 217.863397548, 186.690017513, 128.896672504)
+      </div>
+    </section>
+
+    <section id="cg">
+      <h2>Método del Gradiente Conjugado (CG)</h2>
+      <p>
+        El <strong>Método del Gradiente Conjugado</strong> es un algoritmo iterativo ideal para resolver sistemas lineales con matrices simétricas definidas positivas. Minimiza una función cuadrática asociada a <code>A·x = b</code> y logra convergencia rápida en pocas iteraciones.
+      </p>
+      <div class="desarrollo">
+        <h3>Desarrollo paso a paso</h3>
+        <p>
+          Partiendo de una solución inicial <code>x₀ = [0, 0, 0, 0, 0]</code>, se calcula el residuo inicial <code>r₀ = b - A·x₀ = b</code>. Luego, en cada iteración se actualizan los valores según:
+        </p>
+        <pre>
+αₖ = (rₖᵗ·rₖ) / (pₖᵗ·A·pₖ)
+βₖ = (rₖ₊₁ᵗ·rₖ₊₁) / (rₖᵗ·rₖ)
+        </pre>
+        <p>El proceso se repite hasta que la norma del residuo sea menor que una tolerancia ε.</p>
+      </div>
+      <h3>Pseudocódigo</h3>
+      <pre>
+x0 = [0, 0, 0, 0, 0]
+r0 = b - A·x0
+p0 = r0
+for k = 0 hasta n-1:
+    αk = (r_kᵗ·r_k) / (p_kᵗ·A·p_k)
+    x_{k+1} = x_k + αk·p_k
+    r_{k+1} = r_k - αk·A·p_k
+    si ||r_{k+1}|| < ε → detener
+    βk = (r_{k+1}ᵗ·r_{k+1}) / (r_kᵗ·r_k)
+    p_{k+1} = r_{k+1} + βk·p_k
+fin
+      </pre>
+      <div class="resultado">
+        <strong>Resultado del método CG:</strong><br>
+        x ≈ (121.190893170, 184.763572680, 217.863397548, 186.690017513, 128.896672504)
+      </div>
+    </section>
+
+    <section id="sor">
+      <h2>Método SOR (Sobrerrelajación Sucesiva)</h2>
+      <p>
+        El método <strong>SOR</strong> (Successive Over-Relaxation) es una mejora del método de Gauss–Seidel. Introduce un parámetro de relajación <code>ω</code> que acelera la convergencia, normalmente 1 < ω < 2.
+      </p>
+      <div class="desarrollo">
+        <h3>Desarrollo paso a paso</h3>
+        <p>
+          Partiendo de un vector inicial <code>x₀</code>, en cada iteración se calcula:
+        </p>
+        <pre>
+xᵢ = (1 - ω)·xᵢ^(anterior) + (ω / Aᵢᵢ)·(bᵢ - ΣAᵢⱼ·xⱼ)
+        </pre>
+        <p>
+          El valor óptimo de ω se elige para lograr convergencia más rápida. Para este problema, se obtuvo estabilidad aceptable con ω ≈ 1.25.
+        </p>
+      </div>
+      <h3>Pseudocódigo</h3>
+      <pre>
+para cada iteración k:
+  para i = 1 hasta n:
+    suma1 = Σ (A[i][j] * x[j])  para j < i
+    suma2 = Σ (A[i][j] * x_prev[j]) para j > i
+    x[i] = (1 - ω) * x_prev[i] + (ω / A[i][i]) * (b[i] - suma1 - suma2)
+  comprobar convergencia → si ||x - x_prev|| < ε → detener
+      </pre>
+      <div class="resultado">
+        <strong>Resultado del método SOR:</strong><br>
+        x ≈ (121.190893170, 184.763572680, 217.863397548, 186.690017513, 128.896672504)
+      </div>
+    </section>
+
+    <section id="conclusion">
+      <h2>Conclusión</h2>
+      <div class="conclusion">
+        El método del <strong>Gradiente Conjugado (CG)</strong> resultó ser el más adecuado para resolver el sistema lineal del modelo hospitalario, ya que mostró una convergencia rápida, estable y precisa con pocas iteraciones. En cambio, los métodos SOR y Gauss–Seidel demostraron inestabilidad y falta de convergencia debido a las características de la matriz utilizada. Por ello, en aplicaciones de asignación de recursos humanos, donde las interacciones entre áreas generan matrices simétricas y definidas positivas, <strong>CG es la mejor opción</strong>.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 — Desarrollado para la presentación de los métodos CG y SOR en la distribución de horas médicas.
+  </footer>
+</body>
+</html>
